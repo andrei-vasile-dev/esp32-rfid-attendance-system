@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>RFID Attendance System</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 20px;
+}
+header {
+  background: #348AA7;
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center; /* center text in header */
+}
+h1 { margin: 0; }
+.status {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.nav-container {
+  margin-top: 15px;
+  text-align: center; /* center the link */
+  margin-top: 40px;
+}
+.nav-container a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px 16px;
+  background: #2B6D8C;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.nav-container a:hover {
+  background: #1F4D5A;
+}
+table {
+  width: 100%;
+  margin-top: 30px;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+th {
+  background: #4CAF50;
+  color: white;
+}
+tr:hover {
+  background: #f1f5f9;
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>RFID Attendance System</h1>
+  <div class="status">
+    Status: <b>RUNNING</b><br>
+    Time: <span id="time">--</span>
+  </div>
+</header>
+
+<div class="nav-container">
+  <a href="/cards">Manage Cards</a>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Date & Time</th>
+      <th>UID</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="logTable">
+  </tbody>
+</table>
+
+<script>
+async function updateTime() {
+  const r = await fetch('/api/status');
+  const data = await r.json();
+  document.getElementById('time').innerText = data.time;
+}
+
+async function updateLogs() {
+  const r = await fetch('/api/logs');
+  const logs = await r.json();
+  const table = document.getElementById('logTable');
+  table.innerHTML = '';
+
+  logs.forEach(l => {
+    const row = `<tr>
+      <td>${l.time}</td>
+      <td>${l.uid}</td>
+      <td>${l.action}</td>
+    </tr>`;
+    table.innerHTML += row;
+  });
+}
+
+setInterval(() => {
+  updateTime();
+  updateLogs();
+}, 3000);
+
+updateTime();
+updateLogs();
+</script>
+
+</body>
+</html>

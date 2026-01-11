@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cards Management</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; margin: 20px; background: #f5f5f5; color: #333; }
+  h1 { text-align: center; color: #2e7d32; }
+  
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+  th { background-color: #4CAF50; color: white; text-transform: uppercase; font-size: 14px; }
+  tr:nth-child(even) { background-color: #fafafa; }
+  tr:hover { background-color: #f1f1f1; }
+
+  #controls { margin-top: 20px; text-align: center; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+  input { padding: 8px; width: 200px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+  input:focus { border-color: #4CAF50; }
+
+  /* Stiluri Butoane */
+  button { 
+    padding: 8px 16px; 
+    cursor: pointer; 
+    border: none; 
+    border-radius: 4px; 
+    font-weight: bold; 
+    transition: background 0.3s ease; 
+  }
+
+  .btn-add { background-color: #4CAF50; color: white; margin-right: 5px; }
+  .btn-add:hover { background-color: #388E3C; }
+
+  .btn-back { background-color: #607D8B; color: white; }
+  .btn-back:hover { background-color: #455A64; }
+
+  .btn-delete { background-color: #e57373; color: white; padding: 5px 10px; font-size: 12px; }
+  .btn-delete:hover { background-color: #d32f2f; }
+</style>
+</head>
+<body>
+
+<h1>Cards Management</h1>
+
+<div id="controls">
+  <input type="text" id="uidInput" placeholder="Enter new UID">
+  <button class="btn-add" onclick="addCard()">Add UID</button>
+  <button class="btn-back" onclick="window.location.href='/'">Back to Status</button>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>UID</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="cardsTable"></tbody>
+</table>
+
+<script>
+async function loadCards() {
+  // Simulare API sau fetch real
+  try {
+    const res = await fetch("/api/cards");
+    const cards = await res.json();
+
+    const table = document.getElementById("cardsTable");
+    table.innerHTML = "";
+
+    cards.forEach((uid, i) => {
+      table.innerHTML += `
+        <tr>
+          <td>${i+1}</td>
+          <td><strong>${uid}</strong></td>
+          <td><button class="btn-delete" onclick="deleteCard('${uid}')">Delete</button></td>
+        </tr>`;
+    });
+  } catch (e) {
+    console.log("Error loading cards - check if API is running");
+  }
+}
+
+async function addCard() {
+  const uid = document.getElementById("uidInput").value.trim();
+  if (!uid) return;
+
+  await fetch("/api/add-card", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid })
+  });
+
+  document.getElementById("uidInput").value = "";
+  loadCards();
+}
+
+async function deleteCard(uid) {
+  if (!confirm(`Are you sure you want to delete UID: ${uid}?`)) return;
+
+  await fetch("/api/delete-card", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid })
+  });
+
+  loadCards();
+}
+
+loadCards();
+</script>
+
+</body>
+</html>
